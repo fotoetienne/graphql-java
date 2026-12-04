@@ -52,6 +52,39 @@ class AstSignatureTest extends Specification {
                 field : String
             }
 '''
+    def "signature and privacy safe queries drop executable descriptions"() {
+        def describedQuery = '''
+            "operation note 4111 1111 1111 1111"
+            query Test("variable note hunter2" $term: String) {
+                search(term: $term) {
+                    ...Result
+                }
+            }
+
+            """
+            fragment note secretPicture
+            """
+            fragment Result on SearchResult {
+                id
+            }
+'''
+        def expectedQuery = '''query Test($var1: String) {
+  search(term: $var1) {
+    ...Result
+  }
+}
+
+fragment Result on SearchResult {
+  id
+}
+'''
+        def doc = TestUtil.parseQuery(describedQuery)
+
+        expect:
+        printAst(new AstSignature().signatureQuery(doc, "Test")) == expectedQuery
+        printAst(new AstSignature().privacySafeQuery(doc, "Test")) == expectedQuery
+    }
+
     def "can make a signature for a query"() {
 
         def expectedQuery = '''query Ouch($var1: String, $var2: Int) {

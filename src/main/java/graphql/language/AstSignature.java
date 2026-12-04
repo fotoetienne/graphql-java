@@ -118,7 +118,17 @@ public class AstSignature {
             @Override
             public TraversalControl visitVariableDefinition(VariableDefinition node, TraverserContext<Node> context) {
                 String varName = remapVariable(node.getName(), variableRemapping, variableCount);
-                return changeNode(context, node.transform(builder -> builder.name(varName)));
+                return changeNode(context, node.transform(builder -> builder.name(varName).description(null)));
+            }
+
+            @Override
+            public TraversalControl visitOperationDefinition(OperationDefinition node, TraverserContext<Node> context) {
+                return changeNode(context, node.transform(builder -> builder.description(null)));
+            }
+
+            @Override
+            public TraversalControl visitFragmentDefinition(FragmentDefinition node, TraverserContext<Node> context) {
+                return changeNode(context, node.transform(builder -> builder.description(null)));
             }
         };
         return transformDoc(document, visitor);
